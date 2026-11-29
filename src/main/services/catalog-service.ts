@@ -1,7 +1,6 @@
 import type {
   ModelCatalog,
   ModelDraft,
-  ModelImportItem,
   ModelImportPayload,
   ModelRecord,
   ReasoningLevel
@@ -377,10 +376,6 @@ export function serializeCatalog(
   let text = JSON.stringify(catalog, null, indent)
   if (options.finalNewline) text += '\n'
   return text
-}
-
-export function ensureCatalogObject(): ModelCatalog {
-  return { models: [] }
 }
 
 export function cleanModel(

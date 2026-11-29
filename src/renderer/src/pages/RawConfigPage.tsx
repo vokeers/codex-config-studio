@@ -24,7 +24,7 @@ import { PageHeader } from '../components/PageHeader'
 import { DiffModal } from '../components/DiffModal'
 
 export function RawConfigPage() {
-  const { snapshot, refresh, runMutation } = useAppData()
+  const { snapshot, runMutation } = useAppData()
   const { message, modal } = AntApp.useApp()
   const [kind, setKind] = useState<RawFileKind>('config')
   const [text, setText] = useState('')
@@ -113,13 +113,11 @@ export function RawConfigPage() {
     if (result) {
       message.success(kind === 'config' ? 'config.toml 已保存' : 'models.json 已保存')
       setDiffOpen(false)
-      await load(revealed)
-      await refresh(true)
     }
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="原始配置"
         description="直接编辑 config.toml 或 models.json。保存前会校验语法、展示差异并自动备份。"
@@ -153,7 +151,7 @@ export function RawConfigPage() {
         type={redacted ? 'warning' : 'info'}
         showIcon
         icon={redacted ? <EyeInvisibleOutlined /> : <CodeOutlined />}
-        message={redacted ? '当前为脱敏只读内容' : '原始编辑器绕过分段保护'}
+        title={redacted ? '当前为脱敏只读内容' : '原始编辑器绕过分段保护'}
         description={
           redacted
             ? 'config.toml 中含有机密字段，默认只显示掩码。点击“显示明文并编辑”后才可修改。'
@@ -165,9 +163,9 @@ export function RawConfigPage() {
         <Alert
           type={preview.errors.length > 0 ? 'error' : 'warning'}
           showIcon
-          message={preview.errors.length > 0 ? '校验失败' : '校验提示'}
+          title={preview.errors.length > 0 ? '校验失败' : '校验提示'}
           description={
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               {preview.errors.map((item, index) => (
                 <span key={`error-${index}`}>{item}</span>
               ))}

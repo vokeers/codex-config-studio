@@ -1,8 +1,6 @@
 import type { ReasoningLevel } from './types'
 import type { ProviderPreset } from './presets'
 
-export const APP_NAME = 'Codex Config Studio'
-
 export const RESERVED_PROVIDER_IDS = [
   'openai',
   'ollama',
@@ -74,12 +72,12 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   },
   {
     id: 'commandcode',
-    label: 'Command Code（当前中转）',
+    label: 'Command Code',
     vendor: 'Command Code',
     baseUrl: 'https://api.commandcode.ai/provider/v1',
     protocol: 'responses',
     authMode: 'token',
-    note: '你当前配置使用的中转地址，Token 形如 user_...。',
+    note: '示例 Responses 中转地址，Token 通常形如 user_...；请替换为你自己的网关。',
     recommended: true
   },
   {
@@ -198,22 +196,22 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     note: 'OpenAI 兼容 Chat 接口，需确认 Responses 兼容性。'
   },
   {
-    id: 'ollama',
-    label: 'Ollama（本地）',
+    id: 'ollama-local',
+    label: 'Ollama（本地 / 自定义）',
     vendor: 'Ollama',
     baseUrl: 'http://127.0.0.1:11434/v1',
     protocol: 'oss',
     authMode: 'none',
-    note: 'Codex 内置 OSS provider，建议使用 --oss；自定义 provider 需确认 /v1/responses。'
+    note: 'Codex 内置 OSS provider 使用 oss_provider = "ollama"；这里创建的是指向本地 /v1/responses 的自定义 provider。'
   },
   {
-    id: 'lmstudio',
-    label: 'LM Studio（本地）',
+    id: 'lmstudio-local',
+    label: 'LM Studio（本地 / 自定义）',
     vendor: 'LM Studio',
     baseUrl: 'http://127.0.0.1:1234/v1',
     protocol: 'oss',
     authMode: 'none',
-    note: 'Codex 内置 OSS provider，建议使用 --oss；自定义 provider 需确认 /v1/responses。'
+    note: 'Codex 内置 OSS provider 使用 oss_provider = "lmstudio"；这里创建的是指向本地 /v1/responses 的自定义 provider。'
   },
   {
     id: 'custom',

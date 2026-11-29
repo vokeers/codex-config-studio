@@ -194,7 +194,7 @@ export function AppShell() {
             </div>
           ) : !snapshot ? (
             <Card className="panel-card">
-              <Space direction="vertical" size={12}>
+              <Space orientation="vertical" size={12}>
                 <Typography.Title level={4}>无法读取 Codex 配置</Typography.Title>
                 <Typography.Text type="secondary">
                   请检查 CODEX_HOME 是否存在，或点击“设置”指定另一个目录。

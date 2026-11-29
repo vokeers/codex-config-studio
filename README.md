@@ -64,12 +64,13 @@ npm.cmd run dist        # 打包免安装 portable exe
 
 ## 测试
 
-当前包含 28 个单元测试：
+当前包含 32 个单元测试：
 
 - TOML 分段编辑：修改顶部字段 / 替换 provider / 删除 provider / 保留无关段落 / CRLF / Windows 项目路径。
 - `models.json`：对象与字符串推理格式、新增模型、重复 slug、导入、删除。
-- ConfigService：加载、切换、保存供应商、保存模型、密钥脱敏、备份恢复、配置方案、MCP / 插件 / 项目 / 桌面编辑、外部冲突检测、Codex 运行中拦截。
+- ConfigService：加载、切换、保存供应商、保存模型、密钥脱敏、备份恢复、配置方案、MCP / 插件 / 项目 / 桌面编辑、外部冲突检测、Codex 运行中拦截、`requires_openai_auth` 保留、空 CODEX_HOME 首次创建。
 - 连接测试：模拟 `/models` + `/responses` 端点，验证“当前模型优先”“失败状态”“跳过测试不误报”“单模型测试”。
+- 差异脱敏：原始 TOML 与 unified diff 中的 Bearer Token、`.env` 密钥均会打码。
 
 ## 目录
 

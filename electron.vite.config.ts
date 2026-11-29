@@ -17,7 +17,7 @@ export default defineConfig({
     }
   },
   preload: {
-    plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
+    plugins: [externalizeDepsPlugin()],
     build: {
       rollupOptions: {
         input: {

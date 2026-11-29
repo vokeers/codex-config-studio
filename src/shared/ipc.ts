@@ -1,11 +1,9 @@
 export const IPC = {
   snapshot: 'codex:snapshot',
-  reload: 'codex:reload',
   providerSave: 'codex:provider-save',
   providerDelete: 'codex:provider-delete',
   providerTest: 'codex:provider-test',
   providerTestModel: 'codex:provider-test-model',
-  providerFetchModels: 'codex:provider-fetch-models',
   modelSave: 'codex:model-save',
   modelDelete: 'codex:model-delete',
   modelsImport: 'codex:models-import',

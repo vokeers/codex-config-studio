@@ -17,7 +17,6 @@ import {
   Typography
 } from 'antd'
 import {
-  ApiOutlined,
   CloudServerOutlined,
   DatabaseOutlined,
   FolderOpenOutlined,
@@ -81,7 +80,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: PageId) => voi
   const applySelection = async (): Promise<void> => {
     if (!providerId || !modelSlug) return
     setApplying(true)
-    const result = await runMutation(
+    await runMutation(
       (options) =>
         api.applySelection({
           providerId,
@@ -95,18 +94,15 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: PageId) => voi
       }
     )
     setApplying(false)
-    if (result) {
-      await refresh(true)
-    }
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       {snapshot.codexRunning.running ? (
         <Alert
           type="warning"
           showIcon
-          message="Codex 正在运行"
+          title="Codex 正在运行"
           description={`检测到 ${snapshot.codexRunning.processes.slice(0, 2).join('、')}。应用配置前建议完全退出 Codex，写入时工具会再次拦截。`}
           action={
             <Button size="small" icon={<ReloadOutlined />} onClick={() => void refresh()}>
@@ -120,7 +116,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: PageId) => voi
         <Alert
           type="info"
           showIcon
-          message="尚未找到 config.toml"
+          title="尚未找到 config.toml"
           description={`将在 ${snapshot.configPath} 创建。你可以先从供应商或模型目录开始配置。`}
           action={
             <Button size="small" onClick={() => void api.openPath(snapshot.codexHome)}>
@@ -191,7 +187,11 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: PageId) => voi
               value={nonOkChecks.length}
               suffix={nonOkChecks.length ? '项待处理' : '项正常'}
               prefix={<SafetyCertificateOutlined />}
-              valueStyle={{ color: nonOkChecks.some((item) => item.level === 'error') ? '#d14343' : undefined }}
+              styles={{
+                content: {
+                  color: nonOkChecks.some((item) => item.level === 'error') ? '#d14343' : undefined
+                }
+              }}
             />
             <div className="stat-foot">
               <Tag color={nonOkChecks.length ? 'orange' : 'green'}>
@@ -292,7 +292,7 @@ export function OverviewPage({ onNavigate }: { onNavigate: (page: PageId) => voi
               </Tooltip>
             }
           >
-            <Descriptions column={1} size="small" labelStyle={{ width: 108 }}>
+            <Descriptions column={1} size="small" styles={{ label: { width: 108 } }}>
               <Descriptions.Item label="供应商">{snapshot.current.provider}</Descriptions.Item>
               <Descriptions.Item label="模型">{snapshot.current.model || '-'}</Descriptions.Item>
               <Descriptions.Item label="推理等级">

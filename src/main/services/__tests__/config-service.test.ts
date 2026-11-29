@@ -134,6 +134,46 @@ describe('ConfigService', () => {
     expect(text).toContain('X-Test')
   })
 
+  it('preserves requires_openai_auth when a provider is saved without touching it', async () => {
+    const existing = await readFile(configPath, 'utf8')
+    await writeFile(
+      configPath,
+      `${existing}\n[model_providers.azureauth]\nname = "Azure Auth"\nbase_url = "https://example.com/v1"\nwire_api = "responses"\nrequires_openai_auth = true\n`,
+      'utf8'
+    )
+
+    const before = await service.getSnapshot()
+    expect(before.providers.find((item) => item.id === 'azureauth')?.requiresOpenaiAuth).toBe(true)
+
+    await service.saveProvider(
+      {
+        id: 'azureauth',
+        name: 'Azure Auth',
+        baseUrl: 'https://example.com/v1',
+        wireApi: 'responses',
+        authMode: 'none'
+      },
+      { expectedConfigHash: before.configHash }
+    )
+
+    const after = await service.getSnapshot()
+    expect(after.providers.find((item) => item.id === 'azureauth')?.requiresOpenaiAuth).toBe(true)
+
+    await service.saveProvider(
+      {
+        id: 'azureauth',
+        name: 'Azure Auth',
+        baseUrl: 'https://example.com/v1',
+        wireApi: 'responses',
+        authMode: 'none',
+        requiresOpenaiAuth: false
+      },
+      { expectedConfigHash: after.configHash }
+    )
+    const text = await readFile(configPath, 'utf8')
+    expect(text).not.toContain('requires_openai_auth = true')
+  })
+
   it('adds a model and keeps existing models', async () => {
     const before = await service.getSnapshot()
     const result = await service.saveModel(
@@ -244,6 +284,66 @@ describe('ConfigService', () => {
       true
     )
     expect(parsed.desktop.sansFontSize).toBe(16)
+  })
+
+  it('creates config.toml and models.json from an empty CODEX_HOME', async () => {
+    const freshDir = await mkdtemp(join(tmpdir(), 'codex-studio-empty-'))
+    try {
+      const freshSettings = {
+        getCodexHome: () => freshDir,
+        get: (): AppSettings => ({ theme: 'system', backupRetention: 30 }),
+        getAppInfo: (): AppInfo => ({
+          version: 'test',
+          electron: 'test',
+          chrome: 'test',
+          node: 'test',
+          platform: process.platform,
+          userDataPath: join(freshDir, 'userData'),
+          defaultCodexHome: freshDir,
+          codexHomeOverride: freshDir,
+          encryptionAvailable: true
+        })
+      } as unknown as SettingsService
+      const freshService = new ConfigService({
+        settings: freshSettings,
+        backups: new BackupService({ dir: join(freshDir, 'backups'), appVersion: 'test' }),
+        snapshots,
+        checkProcess: async () => ({
+          running: false,
+          processes: [],
+          checkedAt: new Date().toISOString()
+        })
+      })
+
+      const modelResult = await freshService.saveModel({
+        slug: 'fresh/model',
+        display_name: 'Fresh Model',
+        context_window: 128000,
+        max_output_tokens: 8192,
+        default_reasoning_level: 'medium',
+        supported_reasoning_levels: [{ effort: 'medium', description: 'Medium' }],
+        priority: 1
+      })
+      expect(modelResult.backup).toBeUndefined()
+      const catalog = JSON.parse(await readFile(join(freshDir, 'models.json'), 'utf8')) as {
+        models: unknown[]
+      }
+      expect(catalog.models).toHaveLength(1)
+
+      const providerResult = await freshService.saveProvider({
+        id: 'fresh',
+        name: 'Fresh Provider',
+        baseUrl: 'https://example.com/v1',
+        wireApi: 'responses',
+        authMode: 'none'
+      })
+      expect(providerResult.backup?.files.catalog).toBeDefined()
+      expect(await readFile(join(freshDir, 'config.toml'), 'utf8')).toContain(
+        '[model_providers.fresh]'
+      )
+    } finally {
+      await rm(freshDir, { recursive: true, force: true })
+    }
   })
 
   it('detects external config changes', async () => {

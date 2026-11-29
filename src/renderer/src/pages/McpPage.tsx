@@ -10,7 +10,6 @@ import {
   Switch,
   Table,
   Tag,
-  Tooltip,
   Typography
 } from 'antd'
 import { ApiOutlined, DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
@@ -55,7 +54,7 @@ export function McpPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="MCP 服务"
         description="可视化管理 mcp_servers 表；保存时会保留该服务未在表单中展示的高级字段。"
@@ -70,7 +69,7 @@ export function McpPage() {
         type="info"
         showIcon
         icon={<ApiOutlined />}
-        message="修改 MCP 配置需要退出 Codex"
+        title="修改 MCP 配置需要退出 Codex"
         description="Codex 启动时读取 MCP 配置；保存后重启 Codex 生效。写入前会自动备份，并在检测到 Codex 运行时拦截。"
       />
 
@@ -91,7 +90,7 @@ export function McpPage() {
                 title: '服务',
                 dataIndex: 'id',
                 render: (_value, record) => (
-                  <Space direction="vertical" size={2}>
+                  <Space orientation="vertical" size={2}>
                     <Typography.Text strong>{record.id}</Typography.Text>
                     <Typography.Text type="secondary" className="mono">
                       {record.command || record.url || '未配置启动方式'}

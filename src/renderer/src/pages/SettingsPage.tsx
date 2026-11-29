@@ -73,14 +73,14 @@ export function SettingsPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="设置"
         description="CODEX_HOME、主题、备份保留与安全说明"
       />
 
       <Card className="panel-card" title="CODEX_HOME">
-        <Space direction="vertical" size={14} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={14} style={{ width: '100%' }}>
           <Descriptions column={1} size="small">
             <Descriptions.Item label="当前目录">
               <Space>
@@ -118,9 +118,20 @@ export function SettingsPage() {
             </Button>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => void api.checkCodexProcess().then((status) => {
-                message.info(status.running ? `Codex 正在运行：${status.processes.length} 个进程` : '未检测到 Codex 进程')
-              })}
+              onClick={() => {
+                void api
+                  .checkCodexProcess()
+                  .then((status) => {
+                    message.info(
+                      status.running
+                        ? `Codex 正在运行：${status.processes.length} 个进程`
+                        : '未检测到 Codex 进程'
+                    )
+                  })
+                  .catch((error) => {
+                    message.error(errorMessage(error))
+                  })
+              }}
             >
               检测 Codex 进程
             </Button>
@@ -128,14 +139,14 @@ export function SettingsPage() {
           <Alert
             type="info"
             showIcon
-            message="测试模式"
+            title="测试模式"
             description="选择另一个 CODEX_HOME 可以安全地试用本工具，不会修改默认 ~/.codex。测试完成后切回默认目录即可。"
           />
         </Space>
       </Card>
 
       <Card className="panel-card" title="外观">
-        <Space direction="vertical" size={12}>
+        <Space orientation="vertical" size={12}>
           <Typography.Text type="secondary">主题</Typography.Text>
           <Segmented
             value={settings.theme}
@@ -150,7 +161,7 @@ export function SettingsPage() {
       </Card>
 
       <Card className="panel-card" title="备份">
-        <Space direction="vertical" size={14} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={14} style={{ width: '100%' }}>
           <Space wrap>
             <Typography.Text>最多保留</Typography.Text>
             <InputNumber
@@ -188,14 +199,14 @@ export function SettingsPage() {
           <Alert
             type="warning"
             showIcon
-            message="备份包含明文 API Key"
+            title="备份包含明文 API Key"
             description="备份是 config.toml 的原始副本，不会脱敏。请妥善保管应用数据目录，不要分享备份文件。"
           />
         </Space>
       </Card>
 
       <Card className="panel-card" title="关于与安全">
-        <Space direction="vertical" size={14} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={14} style={{ width: '100%' }}>
           <Descriptions column={2} size="small">
             <Descriptions.Item label="版本">{snapshot.app.version}</Descriptions.Item>
             <Descriptions.Item label="平台">{snapshot.app.platform}</Descriptions.Item>
@@ -212,7 +223,7 @@ export function SettingsPage() {
             type="info"
             showIcon
             icon={<SettingOutlined />}
-            message="安全策略"
+            title="安全策略"
             description={
               <ul className="security-list">
                 <li>供应商 Token 默认只显示掩码；编辑时留空表示保持不变。</li>

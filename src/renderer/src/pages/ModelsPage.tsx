@@ -27,7 +27,7 @@ import {
 } from '@ant-design/icons'
 import type { ModelRecord, ProviderTestRequest } from '@shared/types'
 import { api } from '../lib/api'
-import { modelTitle, normalizeReasoningLevels } from '../lib/format'
+import { normalizeReasoningLevels } from '../lib/format'
 import { useAppData } from '../state/AppProvider'
 import { PageHeader } from '../components/PageHeader'
 import { ModelEditor } from '../components/ModelEditor'
@@ -79,10 +79,17 @@ export function ModelsPage() {
   const openCopy = (model: ModelRecord): void => {
     const nextPriority =
       snapshot.models.reduce((max, item) => Math.max(max, item.priority ?? 0), 0) + 1
+    const baseSlug = `${model.slug}-copy`
+    let slug = baseSlug
+    let index = 2
+    while (snapshot.models.some((item) => item.slug === slug)) {
+      slug = `${baseSlug}-${index}`
+      index += 1
+    }
     setEditing(null)
     setCopyInitial({
       ...model,
-      slug: `${model.slug}-copy`,
+      slug,
       display_name: `${model.display_name} 副本`,
       priority: nextPriority
     })
@@ -182,7 +189,7 @@ export function ModelsPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="模型目录"
         description="维护 models.json 中的模型定义。模型与供应商不绑定，切换时自由组合。"
@@ -219,7 +226,7 @@ export function ModelsPage() {
         <Alert
           type="warning"
           showIcon
-          message="当前 config.toml 未设置 model_catalog_json"
+          title="当前 config.toml 未设置 model_catalog_json"
           description="模型目录文件会保存，但 Codex 不会加载它。请在概览中应用一次模型切换，工具会自动写入目录路径。"
         />
       ) : null}
@@ -381,11 +388,11 @@ export function ModelsPage() {
         okText="打开连接测试"
         okButtonProps={{ icon: <CloudDownloadOutlined /> }}
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Alert
             type="info"
             showIcon
-            message="先测试 /models，再选择要导入的模型"
+            title="先测试 /models，再选择要导入的模型"
             description="导入时会带上上下文窗口、最大输出和模态等元数据；推理等级使用连接测试窗口中的默认值。"
           />
           <div className="field-block">

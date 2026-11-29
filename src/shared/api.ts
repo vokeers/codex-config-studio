@@ -30,13 +30,11 @@ import type {
 
 export interface CodexApi {
   getSnapshot(): Promise<CodexSnapshot>
-  reload(): Promise<CodexSnapshot>
 
   saveProvider(draft: ProviderDraft, options?: MutationOptions): Promise<MutationResult>
   deleteProvider(id: string, options?: MutationOptions): Promise<MutationResult>
   testProvider(request: ProviderTestRequest): Promise<ProviderTestResult>
   testModel(request: ProviderModelTestRequest): Promise<ProviderModelTestResult>
-  fetchModels(request: ProviderTestRequest): Promise<ProviderTestResult>
 
   saveModel(draft: ModelDraft, options?: MutationOptions): Promise<MutationResult>
   deleteModel(slug: string, options?: MutationOptions): Promise<MutationResult>

@@ -13,7 +13,7 @@ import {
   Tag,
   Typography
 } from 'antd'
-import { AppstoreOutlined, DeleteOutlined, DiffOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, DeleteOutlined, DiffOutlined, PlusOutlined } from '@ant-design/icons'
 import type { SnapshotMeta } from '@shared/types'
 import { api } from '../lib/api'
 import { formatBytes, formatDate } from '../lib/format'
@@ -113,7 +113,7 @@ export function SnapshotsPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="配置方案"
         description="保存完整的 config.toml + models.json 快照，在不同工作环境之间一键切换。"
@@ -132,7 +132,7 @@ export function SnapshotsPage() {
         type="info"
         showIcon
         icon={<AppstoreOutlined />}
-        message="方案是完整配置快照"
+        title="方案是完整配置快照"
         description="应用方案会覆盖当前 config.toml 与 models.json，覆盖前会自动备份当前配置。方案内容包含 API Key，使用 Windows DPAPI 加密保存在应用数据目录；如果系统加密不可用，会以明文保存并标记。"
       />
 
@@ -153,7 +153,7 @@ export function SnapshotsPage() {
                 title: '方案',
                 dataIndex: 'name',
                 render: (_value, record) => (
-                  <Space direction="vertical" size={2}>
+                  <Space orientation="vertical" size={2}>
                     <Typography.Text strong>{record.name}</Typography.Text>
                     <Typography.Text type="secondary">
                       {record.description || record.id}
@@ -165,7 +165,7 @@ export function SnapshotsPage() {
                 title: '模型 / 供应商',
                 width: 220,
                 render: (_value, record) => (
-                  <Space direction="vertical" size={2}>
+                  <Space orientation="vertical" size={2}>
                     <Typography.Text>{record.model || '-'}</Typography.Text>
                     <Typography.Text type="secondary">{record.provider || '-'}</Typography.Text>
                   </Space>
@@ -199,18 +199,10 @@ export function SnapshotsPage() {
                     <Button
                       type="link"
                       size="small"
-                      icon={<SaveOutlined />}
-                      onClick={() => void inspect(record)}
-                    >
-                      应用
-                    </Button>
-                    <Button
-                      type="link"
-                      size="small"
                       icon={<DiffOutlined />}
                       onClick={() => void inspect(record)}
                     >
-                      差异
+                      差异 / 应用
                     </Button>
                     <Button
                       type="link"
@@ -244,7 +236,7 @@ export function SnapshotsPage() {
         okText="保存方案"
         okButtonProps={{ disabled: !name.trim() }}
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Input
             placeholder="方案名称，例如：Claude 工作流 / 内网网关"
             value={name}
@@ -268,7 +260,7 @@ export function SnapshotsPage() {
         onOk={() => void rename()}
         okText="保存"
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Input
             value={renameName}
             maxLength={80}

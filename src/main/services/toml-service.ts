@@ -387,8 +387,8 @@ export function compareUnrelatedSections(
     deletePath(afterCopy, path)
   }
 
-  const left = stableStringify(beforeCopy)
-  const right = stableStringify(afterCopy)
+  const left = stableStringify(pruneEmptyObjects(beforeCopy))
+  const right = stableStringify(pruneEmptyObjects(afterCopy))
   if (left !== right) {
     return {
       ok: false,
@@ -446,6 +446,19 @@ function stripUndefined(value: unknown): unknown {
 function normalizeBlockLines(block: string): string[] {
   const normalized = block.replace(/\r\n/g, '\n').replace(/^\n+|\n+$/g, '')
   return normalized === '' ? [] : normalized.split('\n')
+}
+
+function pruneEmptyObjects(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+  const result: Record<string, unknown> = {}
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    const next = pruneEmptyObjects(item)
+    if (next && typeof next === 'object' && !Array.isArray(next) && Object.keys(next).length === 0) {
+      continue
+    }
+    result[key] = next
+  }
+  return result
 }
 
 function samePath(left: string[], right: string[]): boolean {

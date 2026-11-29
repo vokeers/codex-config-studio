@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, safeStorage, session, shell } from 'electron'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { SettingsService } from './services/app-settings'
 import { BackupService } from './services/backup-service'
@@ -10,13 +11,17 @@ const isDev = !app.isPackaged
 if (isDev) {
   app.commandLine.appendSwitch('remote-debugging-port', '9222')
 }
+
+const userDataPath = join(app.getPath('appData'), 'codex-config-studio')
+mkdirSync(userDataPath, { recursive: true })
+app.setPath('userData', userDataPath)
+
 let mainWindow: BrowserWindow | null = null
 let settingsService: SettingsService | null = null
 
 async function bootstrap(): Promise<void> {
   await app.whenReady()
   app.setAppUserModelId('com.codexconfig.studio')
-  app.setPath('userData', join(app.getPath('appData'), 'codex-config-studio'))
 
   if (!isDev) {
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
@@ -31,7 +36,6 @@ async function bootstrap(): Promise<void> {
     })
   }
 
-  const userDataPath = app.getPath('userData')
   const settings = new SettingsService(userDataPath)
   await settings.load()
   settingsService = settings

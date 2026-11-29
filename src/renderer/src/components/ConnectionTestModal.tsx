@@ -22,6 +22,7 @@ import {
   ReloadOutlined
 } from '@ant-design/icons'
 import type { ProviderTestRequest, ProviderTestResult, RemoteModelInfo } from '@shared/types'
+import { DEFAULT_REASONING_LEVELS, REASONING_LEVELS } from '@shared/constants'
 import { api, errorMessage } from '../lib/api'
 import { useAppData } from '../state/AppProvider'
 
@@ -59,13 +60,17 @@ export function ConnectionTestModal({
   const [testingModel, setTestingModel] = useState<string | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [search, setSearch] = useState('')
-  const [reasoningEfforts, setReasoningEfforts] = useState<string[]>(['low', 'medium', 'high'])
+  const [reasoningEfforts, setReasoningEfforts] = useState<string[]>([
+    ...DEFAULT_REASONING_LEVELS
+  ])
   const [importing, setImporting] = useState(false)
   const [batch, setBatch] = useState<BatchState | null>(null)
   const cancelRef = useRef(false)
+  const runIdRef = useRef(0)
 
   useEffect(() => {
     if (!open) return
+    runIdRef.current += 1
     cancelRef.current = false
     setResult(null)
     setTested({})
@@ -76,7 +81,7 @@ export function ConnectionTestModal({
     setBatch(null)
     setTestModel(request?.model ?? '')
     if (autoRun && request) {
-      void runTest(request.model)
+      void runTest(request.model, request.testResponses !== false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, request?.providerId, request?.baseUrl, autoRun])
@@ -104,7 +109,7 @@ export function ConnectionTestModal({
     return models[0]?.id ?? ''
   }
 
-  const runTest = async (modelId?: string): Promise<void> => {
+  const runTest = async (modelId?: string, withResponses = true): Promise<void> => {
     if (!request) return
     const target = modelId || testModel || request.model
     setLoading(true)
@@ -113,7 +118,7 @@ export function ConnectionTestModal({
       const response = await api.testProvider({
         ...request,
         model: target,
-        testResponses: true
+        testResponses: withResponses
       })
       setResult(response)
       if (response.testedModel) {
@@ -202,6 +207,7 @@ export function ConnectionTestModal({
     modelIds: string[]
   ): Promise<{ passed: string[]; canceled: boolean }> => {
     if (!request || modelIds.length === 0) return { passed: [], canceled: true }
+    const runId = ++runIdRef.current
     const requestSnapshot = request
     const queue = [...modelIds]
     const passedList: string[] = []
@@ -219,7 +225,7 @@ export function ConnectionTestModal({
     })
 
     const worker = async (): Promise<void> => {
-      while (!cancelRef.current) {
+      while (runIdRef.current === runId && !cancelRef.current) {
         const model = queue.shift()
         if (!model) return
         let ok = false
@@ -231,6 +237,7 @@ export function ConnectionTestModal({
         } catch (cause) {
           error = errorMessage(cause)
         }
+        if (runIdRef.current !== runId) return
         done += 1
         if (ok) {
           passed += 1
@@ -260,6 +267,7 @@ export function ConnectionTestModal({
     }
 
     await Promise.all([worker(), worker(), worker()])
+    if (runIdRef.current !== runId) return { passed: [], canceled: true }
     const canceled = cancelRef.current
     setBatch({
       running: false,
@@ -312,6 +320,7 @@ export function ConnectionTestModal({
   }
 
   const closeModal = (): void => {
+    runIdRef.current += 1
     cancelRef.current = true
     onClose()
   }
@@ -321,28 +330,28 @@ export function ConnectionTestModal({
       <Alert
         type="error"
         showIcon
-        message="连接测试失败"
+        title="连接测试失败"
         description={result.error || '请检查 Base URL、API Key 与网络。'}
       />
     ) : result.responsesOk === true ? (
       <Alert
         type="success"
         showIcon
-        message="连接正常，Responses 测试通过"
+        title="连接正常，Responses 测试通过"
         description={`测试模型：${(result.testedModel ?? testModel) || '-'}。该模型可用于 Codex；其他模型可按需单独测试。`}
       />
     ) : result.responsesOk === false || result.responsesError ? (
       <Alert
         type="warning"
         showIcon
-        message="模型列表可用，但 Responses 兼容性未通过"
+        title="模型列表可用，但 Responses 兼容性未通过"
         description={`测试模型：${(result.testedModel ?? testModel) || '-'}。请尝试选择其他模型单独测试；Codex 需要 Responses API，Chat-only / Anthropic Messages 等接口不能直连。`}
       />
     ) : (
       <Alert
         type="info"
         showIcon
-        message="模型列表可用，Responses 尚未测试"
+        title="模型列表可用，Responses 尚未测试"
         description="从列表中选择一个模型，点击“测试此模型”验证 Codex 兼容性。"
       />
     )
@@ -391,7 +400,7 @@ export function ConnectionTestModal({
         </Button>
       ]}
     >
-      <Space direction="vertical" size={14} style={{ width: '100%' }}>
+      <Space orientation="vertical" size={14} style={{ width: '100%' }}>
         <div>
           <Typography.Text type="secondary">Base URL</Typography.Text>
           <Typography.Paragraph copyable style={{ marginBottom: 0 }}>
@@ -405,7 +414,7 @@ export function ConnectionTestModal({
           <Alert
             type={batch.running ? 'info' : batch.failed > 0 ? 'warning' : 'success'}
             showIcon
-            message={
+            title={
               batch.running
                 ? `正在测试全部模型（${batch.done}/${batch.total}）`
                 : `批量测试完成：通过 ${batch.passed} 个，未通过 ${batch.failed} 个${batch.canceled ? '（已停止）' : ''}`
@@ -477,13 +486,13 @@ export function ConnectionTestModal({
         ) : null}
 
         {result?.error ? (
-          <Alert type="error" showIcon message="模型列表错误" description={result.error} />
+          <Alert type="error" showIcon title="模型列表错误" description={result.error} />
         ) : null}
         {result?.responsesError ? (
           <Alert
             type="warning"
             showIcon
-            message="Responses 测试错误"
+            title="Responses 测试错误"
             description={result.responsesError}
           />
         ) : null}
@@ -494,7 +503,7 @@ export function ConnectionTestModal({
               type="info"
               showIcon
               style={{ marginBottom: 12 }}
-              message="模型列表来自 /models，仅代表端点声明可用"
+              title="模型列表来自 /models，仅代表端点声明可用"
               description="Codex 只接受 Responses API。可以一键测试全部模型，或逐个测试关键模型；通过后再一键导入全部支持模型。测试会发起最小 Responses 请求并可能消耗少量额度。"
             />
             <div className="toolbar-row">
@@ -553,9 +562,10 @@ export function ConnectionTestModal({
                   mode="multiple"
                   value={reasoningEfforts}
                   onChange={setReasoningEfforts}
-                  options={['none', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map(
-                    (value) => ({ value, label: value })
-                  )}
+                  options={REASONING_LEVELS.map((level) => ({
+                    value: level.effort,
+                    label: level.effort
+                  }))}
                   style={{ minWidth: 220 }}
                 />
               </Space>
@@ -685,7 +695,7 @@ export function ConnectionTestModal({
           <Alert
             type="info"
             showIcon
-            message="没有可导入的模型列表"
+            title="没有可导入的模型列表"
             description="该端点可能不提供 /models，或返回了未识别的格式。你仍然可以手动在模型目录中填写模型 ID。"
           />
         ) : null}

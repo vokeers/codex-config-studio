@@ -59,7 +59,7 @@ export function ProvidersPage() {
     setEditorOpen(true)
   }
 
-  const beginTest = (provider: ProviderRecord, auto: boolean): void => {
+  const beginTest = (provider: ProviderRecord, auto: boolean, testResponses = true): void => {
     setTestRequest({
       providerId: provider.id,
       baseUrl: provider.baseUrl ?? '',
@@ -68,7 +68,7 @@ export function ProvidersPage() {
           ? provider.authMode
           : 'none',
       model: provider.isCurrent ? snapshot.current.model : undefined,
-      testResponses: true
+      testResponses
     })
     setTestName(provider.name)
     setAutoRun(auto)
@@ -84,7 +84,7 @@ export function ProvidersPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="供应商"
         description="Codex 自定义 provider 统一使用 Responses API。官方 Chat-only 厂商需要中转或网关。"
@@ -109,7 +109,7 @@ export function ProvidersPage() {
         type="info"
         showIcon
         icon={<ApiOutlined />}
-        message="Responses 兼容性是硬性条件"
+        title="Responses 兼容性是硬性条件"
         description="OpenRouter、Command Code、Azure OpenAI 以及自建 Responses 网关通常可直接使用；DeepSeek、Anthropic、Gemini 等官方 Chat 接口需要中转。添加后请先运行连接测试。"
       />
 
@@ -155,7 +155,7 @@ export function ProvidersPage() {
                     type="text"
                     icon={<ApiOutlined />}
                     disabled={provider.authMode === 'command' || !provider.baseUrl}
-                    onClick={() => beginTest(provider, true)}
+                    onClick={() => beginTest(provider, true, false)}
                   >
                     拉取模型
                   </Button>,

@@ -121,6 +121,14 @@ export function McpEditor({
   }, [open, record])
 
   const save = async (): Promise<void> => {
+    if (!id.trim()) {
+      message.warning('请填写服务 ID')
+      return
+    }
+    if (!command.trim() && !url.trim()) {
+      message.warning('请填写 stdio 命令或 HTTP URL')
+      return
+    }
     setSaving(true)
     const base: Record<string, unknown> = { ...extra }
     const common: Record<string, unknown> = {
@@ -168,18 +176,54 @@ export function McpEditor({
       }
       setExtra(parsed)
       setEnabled(parsed.enabled !== false)
-      if (typeof parsed.command === 'string') setCommand(parsed.command)
-      if (typeof parsed.url === 'string') setUrl(parsed.url)
-      if (Array.isArray(parsed.args)) setArgs(parsed.args.filter((item): item is string => typeof item === 'string'))
-      if (parsed.env && typeof parsed.env === 'object' && !Array.isArray(parsed.env)) {
-        setEnv(
-          Object.fromEntries(
-            Object.entries(parsed.env as Record<string, unknown>).filter(
-              (entry): entry is [string, string] => typeof entry[1] === 'string'
+      setCommand(typeof parsed.command === 'string' ? parsed.command : '')
+      setUrl(typeof parsed.url === 'string' ? parsed.url : '')
+      setArgs(
+        Array.isArray(parsed.args)
+          ? parsed.args.filter((item): item is string => typeof item === 'string')
+          : []
+      )
+      setEnv(
+        parsed.env && typeof parsed.env === 'object' && !Array.isArray(parsed.env)
+          ? Object.fromEntries(
+              Object.entries(parsed.env as Record<string, unknown>).filter(
+                (entry): entry is [string, string] => typeof entry[1] === 'string'
+              )
             )
-          )
-        )
-      }
+          : {}
+      )
+      setEnvVars(
+        Array.isArray(parsed.env_vars)
+          ? parsed.env_vars.filter((item): item is string => typeof item === 'string')
+          : []
+      )
+      setHttpHeaders(
+        parsed.http_headers &&
+          typeof parsed.http_headers === 'object' &&
+          !Array.isArray(parsed.http_headers)
+          ? Object.fromEntries(
+              Object.entries(parsed.http_headers as Record<string, unknown>).filter(
+                (entry): entry is [string, string] => typeof entry[1] === 'string'
+              )
+            )
+          : {}
+      )
+      setStartupTimeout(
+        typeof parsed.startup_timeout_sec === 'number' ? parsed.startup_timeout_sec : undefined
+      )
+      setToolTimeout(
+        typeof parsed.tool_timeout_sec === 'number' ? parsed.tool_timeout_sec : undefined
+      )
+      setEnabledTools(
+        Array.isArray(parsed.enabled_tools)
+          ? parsed.enabled_tools.filter((item): item is string => typeof item === 'string')
+          : []
+      )
+      setDisabledTools(
+        Array.isArray(parsed.disabled_tools)
+          ? parsed.disabled_tools.filter((item): item is string => typeof item === 'string')
+          : []
+      )
       setAdvancedError(null)
       message.success('已把 JSON 应用到表单')
     } catch (error) {
@@ -229,7 +273,7 @@ export function McpEditor({
             label: '基础',
             children: (
               <Card size="small" className="inner-card">
-                <Space direction="vertical" size={14} style={{ width: '100%' }}>
+                <Space orientation="vertical" size={14} style={{ width: '100%' }}>
                   <div className="two-col">
                     <Field label="服务 ID" hint="创建后不可修改，建议使用 node_repl、context7 这种短标识。">
                       <Input
@@ -342,14 +386,14 @@ export function McpEditor({
             label: '高级 JSON',
             children: (
               <Card size="small" className="inner-card">
-                <Space direction="vertical" size={10} style={{ width: '100%' }}>
+                <Space orientation="vertical" size={10} style={{ width: '100%' }}>
                   <Alert
                     type="info"
                     showIcon
-                    message="完整对象"
+                    title="完整对象"
                     description="用于编辑该 MCP 服务在 config.toml 中的完整表，包括未知字段。"
                   />
-                  {advancedError ? <Alert type="error" showIcon message={advancedError} /> : null}
+                  {advancedError ? <Alert type="error" showIcon title={advancedError} /> : null}
                   <Input.TextArea
                     className="code-textarea"
                     rows={18}

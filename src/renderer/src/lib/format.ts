@@ -1,4 +1,4 @@
-import type { ModelRecord, ProviderRecord, ReasoningLevel } from '@shared/types'
+import type { ModelRecord, ReasoningLevel } from '@shared/types'
 import { REASONING_LEVELS } from '@shared/constants'
 
 export function formatDate(iso?: string): string {
@@ -32,10 +32,6 @@ export function modelTitle(model: Pick<ModelRecord, 'display_name' | 'slug'>): s
   return model.display_name || model.slug
 }
 
-export function providerTitle(provider: Pick<ProviderRecord, 'name' | 'id'>): string {
-  return provider.name || provider.id
-}
-
 export function normalizeReasoningLevels(
   levels: Array<ReasoningLevel | string> | undefined
 ): ReasoningLevel[] {
@@ -64,13 +60,4 @@ export function reasoningOptions(
     value: level.effort,
     label: `${level.effort} · ${level.description}`
   }))
-}
-
-export function reasoningLabel(effort?: string): string {
-  if (!effort) return '未设置'
-  return REASONING_LEVELS.find((level) => level.effort === effort)?.description ?? effort
-}
-
-export function platformLabel(): string {
-  return 'Windows'
 }

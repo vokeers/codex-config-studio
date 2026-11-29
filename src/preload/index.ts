@@ -22,13 +22,11 @@ async function invoke<T>(channel: string, payload?: unknown): Promise<T> {
 
 const api: CodexApi = {
   getSnapshot: () => invoke(IPC.snapshot),
-  reload: () => invoke(IPC.reload),
 
   saveProvider: (draft, options) => invoke(IPC.providerSave, { draft, options }),
   deleteProvider: (id, options) => invoke(IPC.providerDelete, { id, options }),
   testProvider: (request) => invoke(IPC.providerTest, request),
   testModel: (request) => invoke(IPC.providerTestModel, request),
-  fetchModels: (request) => invoke(IPC.providerFetchModels, request),
 
   saveModel: (draft, options) => invoke(IPC.modelSave, { draft, options }),
   deleteModel: (slug, options) => invoke(IPC.modelDelete, { id: slug, options }),

@@ -167,7 +167,7 @@ export function ModelEditor({
 
   const baseTab = (
     <Card size="small" className="inner-card">
-      <Space direction="vertical" size={14} style={{ width: '100%' }}>
+      <Space orientation="vertical" size={14} style={{ width: '100%' }}>
         <div className="two-col">
           <Field label="模型 slug" hint={model ? '已有模型的 slug 不可修改，可复制后删除旧模型。' : '例如 openai/gpt-5.2 或 deepseek/flash'}>
             <Input
@@ -267,7 +267,7 @@ export function ModelEditor({
 
   const reasoningTab = (
     <Card size="small" className="inner-card">
-      <Space direction="vertical" size={14} style={{ width: '100%' }}>
+      <Space orientation="vertical" size={14} style={{ width: '100%' }}>
         <div>
           <div className="toolbar-row">
             <Typography.Text strong>支持的推理等级</Typography.Text>
@@ -355,7 +355,7 @@ export function ModelEditor({
             />
           </Field>
         </div>
-        <Space direction="vertical" size={10}>
+        <Space orientation="vertical" size={10}>
           <Space>
             <Switch
               checked={draft.supports_reasoning_summaries !== false}
@@ -384,14 +384,14 @@ export function ModelEditor({
 
   const advancedTab = (
     <Card size="small" className="inner-card">
-      <Space direction="vertical" size={10} style={{ width: '100%' }}>
+      <Space orientation="vertical" size={10} style={{ width: '100%' }}>
         <Alert
           type="info"
           showIcon
-          message="高级 JSON"
+          title="高级 JSON"
           description="用于编辑 models.json 中的完整模型对象，包括未知字段。修改后需点击“应用到表单”，再保存。"
         />
-        {advancedError ? <Alert type="error" showIcon message={advancedError} /> : null}
+        {advancedError ? <Alert type="error" showIcon title={advancedError} /> : null}
         <Input.TextArea
           className="code-textarea"
           value={advancedText}

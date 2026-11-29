@@ -14,7 +14,6 @@ import {
   Switch,
   Table,
   Tabs,
-  Tag,
   Typography
 } from 'antd'
 import { DeleteOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons'
@@ -68,7 +67,7 @@ export function PluginsProjectsPage() {
   const saveProject = async (
     project: Pick<ProjectRecord, 'path' | 'trustLevel'>,
     originalPath?: string
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     const result = await runMutation(
       (options) =>
         api.saveProject(
@@ -81,12 +80,18 @@ export function PluginsProjectsPage() {
         ),
       { expectedConfigHash: snapshot.configHash }
     )
-    if (result) message.success('项目信任已保存')
+    if (!result) return false
+    message.success('项目信任已保存')
+    return true
   }
 
   const addProject = async (): Promise<void> => {
     if (!newProjectPath.trim()) return
-    await saveProject({ path: newProjectPath.trim(), trustLevel: newProjectTrust })
+    const saved = await saveProject({
+      path: newProjectPath.trim(),
+      trustLevel: newProjectTrust
+    })
+    if (!saved) return
     setProjectModalOpen(false)
     setNewProjectPath('')
     setNewProjectTrust('trusted')
@@ -157,7 +162,7 @@ export function PluginsProjectsPage() {
         style={{ marginBottom: 12 }}
         type="info"
         showIcon
-        message="trust_level = trusted 时，Codex 会加载该项目的 .codex/config.toml 与项目级规则。"
+        title="trust_level = trusted 时，Codex 会加载该项目的 .codex/config.toml 与项目级规则。"
       />
       {snapshot.extra.projects.length === 0 ? (
         <Empty description="没有项目信任配置" />
@@ -215,7 +220,7 @@ export function PluginsProjectsPage() {
         style={{ marginBottom: 12 }}
         type="info"
         showIcon
-        message="市场定义只读展示"
+        title="市场定义只读展示"
         description="如需新增或修改 source / source_type，请使用“原始配置”页面。"
       />
       <Table
@@ -251,11 +256,11 @@ export function PluginsProjectsPage() {
         </Button>
       }
     >
-      <Space direction="vertical" size={16} style={{ width: '100%', maxWidth: 720 }}>
+      <Space orientation="vertical" size={16} style={{ width: '100%', maxWidth: 720 }}>
         <Alert
           type="info"
           showIcon
-          message="更新 [desktop] 表"
+          title="更新 [desktop] 表"
           description="这里只展示常用字段；其他桌面字段请使用“原始配置”页面修改。"
         />
         <div className="field-block">
@@ -313,7 +318,7 @@ export function PluginsProjectsPage() {
   )
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="插件与项目"
         description="管理插件开关、项目信任级别、插件市场与常用桌面设置。"
@@ -340,11 +345,11 @@ export function PluginsProjectsPage() {
         onOk={() => void addPlugin()}
         okText="保存"
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Alert
             type="info"
             showIcon
-            message="插件 ID 通常形如 documents@openai-primary-runtime"
+            title="插件 ID 通常形如 documents@openai-primary-runtime"
             description={'只会写入 [plugins."<id>"] enabled 配置，不会安装插件本身。'}
           />
           <Input
@@ -366,11 +371,11 @@ export function PluginsProjectsPage() {
         onOk={() => void addProject()}
         okText="保存"
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Alert
             type="warning"
             showIcon
-            message="项目路径必须是绝对路径"
+            title="项目路径必须是绝对路径"
             description="trusted 会允许 Codex 加载该项目的 .codex 配置，仅对可信项目使用。"
           />
           <Input

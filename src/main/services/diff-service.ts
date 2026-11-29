@@ -14,29 +14,33 @@ export function unifiedDiff(
     context: 4
   })
   return {
-    diff: redactTomlSecrets(diff),
+    diff: redactTomlSecrets(diff, true),
     fromLabel,
     toLabel,
     changed: normalizedBefore !== normalizedAfter
   }
 }
 
-export function redactTomlSecrets(text: string): string {
+export function redactTomlSecrets(text: string, diffMode = false): string {
   const lines = text.replace(/\r\n/g, '\n').split('\n')
   let currentTable = ''
 
   return lines
     .map((line) => {
-      const header = line.match(/^\s*\[\[?([^\]]+)\]\]?\s*$/)
+      const marker =
+        diffMode && (line.startsWith('+') || line.startsWith('-')) ? line[0] : ''
+      const content = marker ? line.slice(1) : line
+
+      const header = content.match(/^\s*\[\[?([^\]]+)\]\]?\s*$/)
       if (header) {
         currentTable = header[1]
         return line
       }
 
-      const kv = line.match(/^(\s*)([A-Za-z0-9_.-]+)(\s*=\s*)(.*)$/)
+      const kv = content.match(/^(\s*)([A-Za-z0-9_.-]+)(\s*=\s*)(.*)$/)
       if (!kv) {
-        if (SENSITIVE_KEY_PATTERN.test(line)) {
-          return line.replace(/=.*/, '= "••••••"')
+        if (SENSITIVE_KEY_PATTERN.test(content)) {
+          return `${marker}${content.replace(/=.*/, '= "••••••"')}`
         }
         return line
       }
@@ -45,9 +49,9 @@ export function redactTomlSecrets(text: string): string {
       const inEnvTable = /\.env$/.test(currentTable)
       const envSecret = inEnvTable && /(KEY|TOKEN|SECRET|PASSWORD|AUTH)/i.test(key)
       if (SENSITIVE_KEY_PATTERN.test(key) || envSecret) {
-        return `${indent}${key}${equals}"••••••"`
+        return `${marker}${indent}${key}${equals}"••••••"`
       }
-      return `${indent}${key}${equals}${value}`
+      return `${marker}${indent}${key}${equals}${value}`
     })
     .join('\n')
 }
@@ -66,30 +70,4 @@ export function maskTokenPreview(token: string | undefined): string | undefined 
   if (!token) return undefined
   if (token.length <= 8) return '••••••'
   return `${token.slice(0, 6)}…${token.slice(-4)}`
-}
-
-export function redactValue(value: unknown, depth = 0): unknown {
-  if (depth > 20) return '…'
-  if (Array.isArray(value)) return value.map((item) => redactValue(item, depth + 1))
-  if (value && typeof value === 'object') {
-    const result: Record<string, unknown> = {}
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      if (SENSITIVE_KEY_PATTERN.test(key)) {
-        result[key] = '••••••'
-      } else {
-        result[key] = redactValue(item, depth + 1)
-      }
-    }
-    return result
-  }
-  return value
-}
-
-export function redactJsonText(text: string): string {
-  try {
-    const parsed = JSON.parse(text) as unknown
-    return JSON.stringify(redactValue(parsed), null, 2)
-  } catch {
-    return text
-  }
 }

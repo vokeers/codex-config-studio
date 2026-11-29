@@ -8,7 +8,6 @@ import {
   readFile,
   rename,
   rm,
-  stat,
   writeFile
 } from 'node:fs/promises'
 import { dirname, basename, join } from 'node:path'
@@ -146,15 +145,6 @@ export async function copyFileSafe(source: string, target: string): Promise<void
   await copyFile(source, target)
 }
 
-export async function getFileSize(path: string): Promise<number> {
-  try {
-    const info = await stat(path)
-    return info.size
-  } catch {
-    return 0
-  }
-}
-
 export function hashBuffer(buffer: Buffer): string {
   return createHash('sha256').update(buffer).digest('hex')
 }
@@ -181,10 +171,4 @@ export function safeId(id: string): string {
     throw new Error('无效的 ID')
   }
   return id
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }

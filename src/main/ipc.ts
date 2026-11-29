@@ -62,7 +62,6 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
   const { config, settings } = deps
 
   ipcMain.handle(IPC.snapshot, () => safe(() => config.getSnapshot()))
-  ipcMain.handle(IPC.reload, () => safe(() => config.getSnapshot()))
 
   ipcMain.handle(IPC.providerSave, (_event, payload: unknown) =>
     safe(async () => {
@@ -86,13 +85,6 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
     safe(async () =>
       config.testProviderModel(parse(providerModelTestRequestSchema, payload))
     )
-  )
-
-  ipcMain.handle(IPC.providerFetchModels, (_event, payload: unknown) =>
-    safe(async () => {
-      const request = parse(providerTestRequestSchema, payload)
-      return config.testProvider({ ...request, testResponses: false })
-    })
   )
 
   ipcMain.handle(IPC.modelSave, (_event, payload: unknown) =>

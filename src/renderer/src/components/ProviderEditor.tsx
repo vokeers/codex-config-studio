@@ -72,7 +72,6 @@ export function ProviderEditor({
   const [presetId, setPresetId] = useState('')
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
-  const [testRequest, setTestRequest] = useState<ProviderTestRequest | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -89,6 +88,7 @@ export function ProviderEditor({
               ? 'env'
               : 'none',
         envKey: provider.envKey,
+        requiresOpenaiAuth: provider.requiresOpenaiAuth,
         httpHeaders: provider.httpHeaders ?? {},
         queryParams: provider.queryParams ?? {},
         requestMaxRetries: provider.requestMaxRetries,
@@ -198,7 +198,7 @@ export function ProviderEditor({
           </Space>
         }
       >
-        <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={16} style={{ width: '100%' }}>
           {!provider ? (
             <Card size="small" title="从预设开始" className="inner-card">
               <Select
@@ -216,9 +216,9 @@ export function ProviderEditor({
                   style={{ marginTop: 12 }}
                   type={selectedPreset.protocol === 'responses' ? 'info' : 'warning'}
                   showIcon
-                  message={selectedPreset.label}
+                  title={selectedPreset.label}
                   description={
-                    <Space direction="vertical" size={6}>
+                    <Space orientation="vertical" size={6}>
                       <span>{selectedPreset.note}</span>
                       {selectedPreset.docsUrl ? (
                         <Button
@@ -241,7 +241,7 @@ export function ProviderEditor({
             <Alert
               type="info"
               showIcon
-              message="内置 OpenAI 供应商"
+              title="内置 OpenAI 供应商"
               description="它使用 Codex 的 ChatGPT 登录态或 OPENAI_API_KEY，不会写入 [model_providers.openai]。这里只允许修改 openai_base_url。"
             />
           ) : null}
@@ -250,7 +250,7 @@ export function ProviderEditor({
             <Alert
               type="warning"
               showIcon
-              message="包含高级鉴权配置"
+              title="包含高级鉴权配置"
               description="该供应商存在 auth / gateway_oauth 表。为避免破坏鉴权，结构化编辑器已禁用，请使用“原始配置”页面修改。"
             />
           ) : null}
@@ -259,13 +259,22 @@ export function ProviderEditor({
             <Alert
               type="warning"
               showIcon
-              message="命令鉴权供应商"
+              title="命令鉴权供应商"
               description="auth.command 鉴权暂不支持结构化编辑与连接测试，请使用原始配置页面修改。"
             />
           ) : null}
 
+          {provider?.requiresOpenaiAuth ? (
+            <Alert
+              type="info"
+              showIcon
+              title="使用 OpenAI 登录态"
+              description="该供应商已开启 requires_openai_auth，保存时会原样保留；如需关闭请使用“原始配置”页面。"
+            />
+          ) : null}
+
           <Card size="small" title="基本信息" className="inner-card">
-            <Space direction="vertical" size={14} style={{ width: '100%' }}>
+            <Space orientation="vertical" size={14} style={{ width: '100%' }}>
               <Field label="供应商 ID" hint="创建后不可修改，只能使用小写字母、数字、下划线和短横线。">
                 <Input
                   value={draft.id}
@@ -302,7 +311,7 @@ export function ProviderEditor({
 
           {!isBuiltin ? (
             <Card size="small" title="鉴权" className="inner-card">
-              <Space direction="vertical" size={14} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={14} style={{ width: '100%' }}>
                 <Segmented
                   block
                   value={draft.authMode}
@@ -367,7 +376,7 @@ export function ProviderEditor({
                   key: 'advanced',
                   label: '高级选项：Headers、Query 参数、重试与超时',
                   children: (
-                    <Space direction="vertical" size={14} style={{ width: '100%' }}>
+                    <Space orientation="vertical" size={14} style={{ width: '100%' }}>
                       <Field label="HTTP Headers">
                         <KeyValueEditor
                           value={draft.httpHeaders}

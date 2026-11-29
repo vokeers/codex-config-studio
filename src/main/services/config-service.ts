@@ -79,7 +79,6 @@ interface LoadedState {
   codexHome: string
   configPath: string
   catalogPath: string
-  defaultCatalogPath: string
   configFile: TextFile | null
   catalogFile: TextFile | null
   configText: string
@@ -206,7 +205,7 @@ export class ConfigService {
 
     delete merged.experimental_bearer_token
     delete merged.env_key
-    delete merged.requires_openai_auth
+    const existingRequiresOpenaiAuth = merged.requires_openai_auth === true
 
     const name = draft.name.trim()
     if (!name) throw new AppError('VALIDATION', '显示名称不能为空')
@@ -235,8 +234,10 @@ export class ConfigService {
       merged.env_key = envKey
     }
 
-    if (draft.requiresOpenaiAuth) {
+    if (draft.requiresOpenaiAuth === true) {
       merged.requires_openai_auth = true
+    } else if (draft.requiresOpenaiAuth === false || !existingRequiresOpenaiAuth) {
+      delete merged.requires_openai_auth
     }
 
     setOptionalMap(merged, 'http_headers', draft.httpHeaders)
@@ -488,7 +489,7 @@ export class ConfigService {
       parseCatalog(backup.catalogText)
       changes.catalogText = backup.catalogText
     }
-    if (!changes.configText && !changes.catalogText) {
+    if (changes.configText === undefined && changes.catalogText === undefined) {
       throw new AppError('VALIDATION', '该备份不包含可恢复的文件')
     }
 
@@ -838,15 +839,15 @@ export class ConfigService {
     httpHeaders?: Record<string, string>
     queryParams?: Record<string, string>
   } | null> {
-    const state = await this.readState()
+    const config = await this.readConfig()
     if (providerId === 'openai') {
       return {
-        baseUrl: asString(state.config.openai_base_url) ?? 'https://api.openai.com/v1',
+        baseUrl: asString(config.openai_base_url) ?? 'https://api.openai.com/v1',
         token: process.env.OPENAI_API_KEY,
         httpHeaders: {}
       }
     }
-    const providers = asRecord(state.config.model_providers)
+    const providers = asRecord(config.model_providers)
     const raw = asRecord(providers?.[providerId])
     if (!raw) return null
     return {
@@ -855,6 +856,17 @@ export class ConfigService {
       envKey: asString(raw.env_key),
       httpHeaders: toStringMap(raw.http_headers),
       queryParams: toStringMap(raw.query_params)
+    }
+  }
+
+  private async readConfig(): Promise<Record<string, unknown>> {
+    const configPath = join(this.deps.settings.getCodexHome(), 'config.toml')
+    const file = await readTextFile(configPath)
+    if (!file || file.text.trim() === '') return {}
+    try {
+      return parseToml(file.text)
+    } catch {
+      return {}
     }
   }
 
@@ -903,7 +915,6 @@ export class ConfigService {
       codexHome,
       configPath,
       catalogPath,
-      defaultCatalogPath,
       configFile,
       catalogFile,
       configText,
@@ -985,7 +996,9 @@ export class ConfigService {
     options?: MutationOptions,
     managedPaths: string[][] = []
   ): Promise<BackupMeta | undefined> {
-    if (!changes.configText && !changes.catalogText) return undefined
+    if (changes.configText === undefined && changes.catalogText === undefined) {
+      return undefined
+    }
 
     if (changes.configText !== undefined) {
       parseToml(changes.configText)
@@ -1006,12 +1019,15 @@ export class ConfigService {
     }
 
     this.assertExpectedHashes(state, options)
-    const backup = await this.deps.backups.create({
-      codexHome: state.codexHome,
-      configPath: state.configPath,
-      catalogPath: state.catalogPath,
-      reason
-    })
+    const hasOriginals = state.configFile !== null || state.catalogFile !== null
+    const backup = hasOriginals
+      ? await this.deps.backups.create({
+          codexHome: state.codexHome,
+          configPath: state.configPath,
+          catalogPath: state.catalogPath,
+          reason
+        })
+      : undefined
 
     try {
       if (changes.catalogText !== undefined) {
@@ -1026,11 +1042,6 @@ export class ConfigService {
           bom: state.configFile?.bom ?? false
         })
       }
-
-      const snapshot = await this.getSnapshot()
-      await this.deps.backups.prune(this.deps.settings.get().backupRetention)
-      void snapshot
-      return backup
     } catch (error) {
       await this.restoreOriginals(state, changes)
       throw new AppError(
@@ -1038,6 +1049,9 @@ export class ConfigService {
         `写入失败，已尝试回滚：${errorMessage(error)}`
       )
     }
+
+    await this.deps.backups.prune(this.deps.settings.get().backupRetention).catch(() => undefined)
+    return backup
   }
 
   private async restoreOriginals(state: LoadedState, changes: CommitChanges): Promise<void> {

@@ -8,7 +8,6 @@ import {
   Popconfirm,
   Space,
   Table,
-  Tag,
   Typography
 } from 'antd'
 import {
@@ -107,7 +106,7 @@ export function BackupsPage() {
   }
 
   return (
-    <Space direction="vertical" size={18} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={18} style={{ width: '100%' }}>
       <PageHeader
         title="备份恢复"
         description="每次写入配置前自动创建备份，也可以手动备份；支持查看差异与一键恢复。"
@@ -132,7 +131,7 @@ export function BackupsPage() {
         type="warning"
         showIcon
         icon={<HistoryOutlined />}
-        message="备份包含 API Key 明文"
+        title="备份包含 API Key 明文"
         description={`备份保存在 ${snapshot.app.userDataPath}\\backups，文件内容与 config.toml 一致（包含 experimental_bearer_token）。请不要分享该目录。`}
       />
 
@@ -170,15 +169,6 @@ export function BackupsPage() {
                 width: 260,
                 render: (_value, record) => (
                   <Typography.Text type="secondary">{fileSummary(record)}</Typography.Text>
-                )
-              },
-              {
-                title: '来源',
-                width: 110,
-                render: (_value, record) => (
-                  <Tag color={record.codexHome ? 'blue' : 'default'}>
-                    {record.codexHome ? 'CODEX_HOME' : '-'}
-                  </Tag>
                 )
               },
               {

@@ -58,7 +58,7 @@ export function AppProvider({
     async (silent = false) => {
       if (!silent) setLoading(true)
       try {
-        const next = await api.reload()
+        const next = await api.getSnapshot()
         setSnapshot(next)
       } catch (error) {
         notification.error({
@@ -243,11 +243,11 @@ export function AppProvider({
           </Button>
         ]}
       >
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Alert
             type="warning"
             showIcon
-            message="建议先完全退出 Codex"
+            title="建议先完全退出 Codex"
             description="Codex 运行时可能回写配置文件，导致刚写入的配置被覆盖。退出后点击“重新检测”，工具会再次校验配置文件哈希。"
           />
           <div>

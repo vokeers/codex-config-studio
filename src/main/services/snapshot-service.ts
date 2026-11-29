@@ -4,7 +4,6 @@ import { join } from 'node:path'
 import type { SnapshotMeta } from '../../shared/types'
 import {
   isErrno,
-  pathExists,
   safeId,
   writeFileAtomicDirect
 } from './file-utils'
@@ -151,10 +150,6 @@ export class SnapshotService {
 
   async remove(id: string): Promise<void> {
     await rm(this.snapshotDir(id), { recursive: true, force: true })
-  }
-
-  async exists(id: string): Promise<boolean> {
-    return pathExists(join(this.snapshotDir(id), 'meta.json'))
   }
 
   private async readMeta(id: string): Promise<SnapshotMeta> {
