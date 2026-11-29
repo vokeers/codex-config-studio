@@ -1,0 +1,55 @@
+{
+  "models": [
+    {
+      "slug": "test/flash",
+      "display_name": "Test Flash",
+      "description": "Test model with object reasoning levels",
+      "context_window": 1000000,
+      "max_output_tokens": 16384,
+      "default_reasoning_level": "xhigh",
+      "supported_reasoning_levels": [
+        { "effort": "none", "description": "Off" },
+        { "effort": "low", "description": "Low" },
+        { "effort": "medium", "description": "Medium" },
+        { "effort": "high", "description": "High" },
+        { "effort": "xhigh", "description": "Extra High" }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 1,
+      "base_instructions": "You are Codex, a coding agent powered by Test.",
+      "supports_reasoning_summaries": true,
+      "default_reasoning_summary": "auto",
+      "support_verbosity": false,
+      "truncation_policy": { "mode": "bytes", "limit": 10000 },
+      "supports_parallel_tool_calls": true,
+      "experimental_supported_tools": [],
+      "input_modalities": ["text", "image"]
+    },
+    {
+      "slug": "test/pro",
+      "display_name": "Test Pro",
+      "description": "Test model with object reasoning levels",
+      "context_window": 1000000,
+      "max_output_tokens": 32768,
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        { "effort": "medium", "description": "Medium" },
+        { "effort": "high", "description": "High" }
+      ],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 2,
+      "base_instructions": "You are Codex, a coding agent powered by Test.",
+      "supports_reasoning_summaries": true,
+      "default_reasoning_summary": "auto",
+      "support_verbosity": false,
+      "truncation_policy": { "mode": "bytes", "limit": 10000 },
+      "supports_parallel_tool_calls": true,
+      "experimental_supported_tools": [],
+      "input_modalities": ["text"]
+    }
+  ]
+}

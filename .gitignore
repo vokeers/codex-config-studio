@@ -1,0 +1,9 @@
+node_modules/
+out/
+release/
+dist/
+.snow/
+*.log
+*.tsbuildinfo
+.test-codex-home/
+.DS_Store

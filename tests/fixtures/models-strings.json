@@ -1,0 +1,18 @@
+{
+  "models": [
+    {
+      "slug": "legacy/flash",
+      "display_name": "Legacy Flash",
+      "description": "Legacy string reasoning levels",
+      "context_window": 700000,
+      "max_output_tokens": 16384,
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": ["high"],
+      "shell_type": "shell_command",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 1,
+      "input_modalities": ["text", "image"]
+    }
+  ]
+}

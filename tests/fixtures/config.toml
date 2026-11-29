@@ -1,0 +1,55 @@
+model = "test/flash"
+model_provider = "deepseek"
+model_catalog_json = "C:\\Users\\Test\\.codex\\models.json"
+model_reasoning_effort = "xhigh"
+
+notify = [ "C:\\fake\\notify.exe", "turn-ended" ]
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.commandcode.ai/provider/v1"
+wire_api = "responses"
+experimental_bearer_token = "user_fake_token_for_tests_1234567890"
+
+[model_providers.openrouter]
+name = "OpenRouter"
+base_url = "https://openrouter.ai/api/v1"
+wire_api = "responses"
+env_key = "OPENROUTER_API_KEY"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = '\\?\C:\Users\Test\.cache\codex-runtimes\openai-primary-runtime'
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."browser@openai-bundled"]
+enabled = true
+
+[mcp_servers.node_repl]
+args = []
+command = 'C:\fake\node_repl.exe'
+env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "CODEX_WINDOWS_REGISTERED_CORE"]
+startup_timeout_sec = 120
+
+[mcp_servers.node_repl.env]
+NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
+NODE_REPL_NODE_MODULE_DIRS = 'C:\fake\node_modules'
+API_KEY = "secret-in-mcp-env"
+
+[desktop]
+conversationDetailMode = "STEPS_PROSE"
+sansFontSize = 14
+codeFontSize = 13
+ambient-suggestions-enabled = true
+show-context-window-usage = true
+
+[windows]
+sandbox = "elevated"
+
+[projects.'d:\work2\order_site']
+trust_level = "trusted"
+
+[projects.'d:\workspace\hfb_sys']
+trust_level = "trusted"
